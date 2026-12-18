@@ -1,5 +1,30 @@
 # @reaatech/hybrid-rag-retrieval
 
+## 2.0.1
+
+### Patch Changes
+
+- [#244](https://github.com/reaatech/hybrid-rag/pull/244) [`f726b12`](https://github.com/reaatech/hybrid-rag/commit/f726b122d24886705249c19f5404f712ae56d195) Thanks [@reaatech](https://github.com/reaatech)! - Prepare the synchronized 2.0.1 source release for all public packages, including the adapters absent from the existing npm 0.1.x line. Update workspace tooling, runtime dependencies, and transitive security floors.
+- Updated dependencies [[`f726b12`](https://github.com/reaatech/hybrid-rag/commit/f726b122d24886705249c19f5404f712ae56d195), [`f726b12`](https://github.com/reaatech/hybrid-rag/commit/f726b122d24886705249c19f5404f712ae56d195)]:
+  - @reaatech/hybrid-rag-qdrant@2.0.1
+  - @reaatech/hybrid-rag@2.0.1
+  - @reaatech/hybrid-rag-azure-ai-search@2.0.1
+  - @reaatech/hybrid-rag-chroma@2.0.1
+  - @reaatech/hybrid-rag-elasticsearch@2.0.1
+  - @reaatech/hybrid-rag-embedding@2.0.1
+  - @reaatech/hybrid-rag-ingestion@2.0.1
+  - @reaatech/hybrid-rag-lancedb@2.0.1
+  - @reaatech/hybrid-rag-milvus@2.0.1
+  - @reaatech/hybrid-rag-mongodb@2.0.1
+  - @reaatech/hybrid-rag-observability@2.0.1
+  - @reaatech/hybrid-rag-opensearch@2.0.1
+  - @reaatech/hybrid-rag-pgvector@2.0.1
+  - @reaatech/hybrid-rag-pinecone@2.0.1
+  - @reaatech/hybrid-rag-redis@2.0.1
+  - @reaatech/hybrid-rag-supabase@2.0.1
+  - @reaatech/hybrid-rag-vespa@2.0.1
+  - @reaatech/hybrid-rag-weaviate@2.0.1
+
 ## 2.0.0
 
 ### Major Changes

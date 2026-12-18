@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/hybrid-rag-qdrant",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Qdrant vector database adapter for hybrid RAG systems",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
