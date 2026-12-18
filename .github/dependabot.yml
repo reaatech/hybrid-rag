@@ -10,6 +10,13 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(dev-deps)"
       include: "scope"
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/coverage-v8"
+        update-types: ["version-update:semver-major"]
     groups:
       vitest:
         patterns:
