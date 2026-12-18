@@ -269,6 +269,10 @@ pnpm lint
 pnpm typecheck
 ```
 
+### Package Releases
+
+The manual **Release** workflow publishes public packages to npm through Changesets and GitHub OIDC, then mirrors only newly published versions to GitHub Packages. The reusable **GitHub Packages** workflow also supports idempotent manual backfills. Empty input selects all current public `packages/*` manifests; private and example packages are excluded. Every selected version must have an exact public npm record and matching remote release tag. Tagged commits are tested and built in temporary worktrees, existing mirror versions are skipped, and publication uses an isolated workflow `GITHUB_TOKEN` with job-scoped `packages: write`. See `CONTRIBUTING.md` for dry-run and targeted backfill instructions.
+
 By default, `RAGPipeline` uses embedded LanceDB (zero-config, no server required) for local development:
 
 ```typescript
