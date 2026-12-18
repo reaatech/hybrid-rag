@@ -193,18 +193,34 @@ function verifyRemoteRelease(target) {
 }
 
 function verifyNpmRelease(target) {
-  const version = capture(
-    'npm',
-    ['view', `${target.name}@${target.version}`, 'version', '--registry', npmRegistry],
-    { env: cleanEnv },
-  );
-  if (version !== target.version) {
-    throw new Error(
-      `Unexpected npm response for ${target.name}@${target.version}: ${version || 'empty'}`,
-    );
+  const args = [
+    'view',
+    `${target.name}@${target.version}`,
+    'version',
+    '--registry',
+    npmRegistry,
+    '--prefer-online',
+  ];
+  let lastError;
+  for (let attempt = 1; attempt <= 30; attempt += 1) {
+    try {
+      const version = capture('npm', args, { env: cleanEnv });
+      if (version !== target.version) {
+        throw new Error(
+          `Unexpected npm response for ${target.name}@${target.version}: ${version || 'empty'}`,
+        );
+      }
+      console.log(`Verified npm release: ${target.name}@${target.version}`);
+      return target;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 30) {
+        console.log(`Waiting for npm release: ${target.name}@${target.version} (${attempt}/30)`);
+        spawnSync('sleep', ['5'], { stdio: 'ignore' });
+      }
+    }
   }
-  console.log(`Verified npm release: ${target.name}@${target.version}`);
-  return target;
+  throw lastError;
 }
 
 function githubPackageExists(target) {
