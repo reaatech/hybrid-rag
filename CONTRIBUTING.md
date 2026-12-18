@@ -103,8 +103,8 @@ pnpm dev
 ## Code Style
 
 - **TypeScript**: Strict mode enabled
-- **Formatting**: Prettier with 2-space indentation
-- **Linting**: ESLint with TypeScript support
+- **Formatting**: Biome with 2-space indentation
+- **Linting**: Biome with TypeScript support
 - **Imports**: Use `.js` extension for ESM compatibility
 
 ## Pull Request Process
@@ -122,6 +122,14 @@ pnpm dev
 - [ ] Lint checks pass
 - [ ] Type checking passes
 - [ ] No proprietary references
+
+## GitHub Packages Mirroring
+
+After Changesets successfully publishes new versions to npm, **Release** calls the reusable **GitHub Packages** workflow with only the newly published package list. The mirror job has `contents: read` and `packages: write`; npm publication remains isolated in the OIDC-enabled release job. The mirror authenticates to `npm.pkg.github.com` using an isolated `NPM_CONFIG_USERCONFIG` containing only the workflow `GITHUB_TOKEN`. Public npm is queried with a separate empty configuration, and no npm publish occurs in the mirror.
+
+For a manual backfill or partial-failure recovery, run **GitHub Packages** from the Actions tab. Leave `packages` empty to select every current public package under `packages/`; private and example packages are excluded. Keep `dry_run` enabled to verify, test, build, and pack without publishing, or disable it to publish to GitHub Packages. An optional JSON array such as `[{"name":"@reaatech/hybrid-rag-qdrant","version":"2.0.1"}]` limits the run. Every selected version must exist on public npm and have a matching remote `<package>@<version>` release tag.
+
+Each tagged commit is checked out in a temporary worktree and receives a frozen install, full test suite, and build. Existing GitHub Packages versions are skipped, and every selected version is verified after publication. Re-running the same workflow after a partial failure is safe.
 
 ## Evaluation Contributions
 
