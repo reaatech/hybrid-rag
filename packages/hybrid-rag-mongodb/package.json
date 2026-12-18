@@ -38,11 +38,11 @@
   },
   "dependencies": {
     "@reaatech/hybrid-rag": "workspace:*",
-    "mongodb": "^6.11.0"
+    "mongodb": "^7.9.0"
   },
   "devDependencies": {
-    "tsup": "^8.4.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.6"
+    "tsup": "^9.0.0",
+    "typescript": "6.0.3",
+    "vitest": "^4.1.12"
   }
 }

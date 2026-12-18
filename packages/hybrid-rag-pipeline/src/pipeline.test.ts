@@ -357,6 +357,18 @@ describe('RAGPipeline initialize wiring', () => {
     expect(state.createVectorStore).toHaveBeenCalledTimes(1);
   });
 
+  it('retries initialization after the vector store rejects', async () => {
+    state.vectorStore.initialize.mockRejectedValueOnce(new Error('temporary failure'));
+    const pipeline = new RAGPipeline({});
+
+    await expect(pipeline.initialize()).rejects.toThrow('temporary failure');
+    await expect(pipeline.initialize()).resolves.toBeUndefined();
+
+    expect(state.createVectorStore).toHaveBeenCalledTimes(2);
+    expect(state.vectorStore.initialize).toHaveBeenCalledTimes(2);
+    expect(state.retriever.initialize).toHaveBeenCalledTimes(1);
+  });
+
   it('does not construct a reranker when rerankerProvider is null', async () => {
     const pipeline = new RAGPipeline({});
     await pipeline.initialize();

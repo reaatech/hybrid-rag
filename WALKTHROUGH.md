@@ -17,7 +17,7 @@ This guide walks you through setting up, deploying, and using the hybrid-rag sys
 
 ## Prerequisites
 
-- Node.js 22+ (use `.nvmrc`)
+- Node.js 22.18+ (use `.nvmrc`)
 - Docker and Docker Compose (for local Qdrant)
 - API keys: OpenAI, Cohere (optional), Jina (optional)
 - GCP or AWS account (for production deployment)
@@ -31,7 +31,7 @@ This guide walks you through setting up, deploying, and using the hybrid-rag sys
 ```bash
 git clone https://github.com/your-org/hybrid-rag.git
 cd hybrid-rag
-npm install
+pnpm install --frozen-lockfile
 ```
 
 ### 2. Start Qdrant Locally

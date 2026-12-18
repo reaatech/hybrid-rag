@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { QdrantClient, type Schemas } from '@qdrant/js-client-rest';
 import type {
   RetrievalResult,
@@ -10,6 +11,74 @@ import type {
   VectorStoreSearchOptions,
   VectorStoreStats,
 } from '@reaatech/hybrid-rag';
+
+const ORIGINAL_ID_FIELD = '_hybridRagId';
+const ID_NAMESPACE = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function toQdrantId(id: string): string {
+  if (UUID_PATTERN.test(id)) {
+    return id;
+  }
+
+  const digest = createHash('sha1')
+    .update(ID_NAMESPACE.replaceAll('-', ''), 'hex')
+    .update(`https://github.com/reaatech/hybrid-rag#${id}`, 'utf8')
+    .digest('hex')
+    .split('');
+  digest[12] = '5';
+  digest[16] = ['8', '9', 'a', 'b'][Number.parseInt(digest[16], 16) & 3];
+  const hex = digest.join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function firstNonEmptyString(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === 'string' && value.length > 0) {
+      return value;
+    }
+  }
+  return '';
+}
+
+function decodePayload(payload: unknown): {
+  originalId?: string;
+  documentId: string;
+  content: string;
+  metadata: Record<string, unknown>;
+} {
+  const topLevel = asRecord(payload);
+  const nested = asRecord(topLevel.metadata);
+  const originalId = topLevel[ORIGINAL_ID_FIELD];
+  const metadata = { ...nested, ...topLevel };
+  delete metadata[ORIGINAL_ID_FIELD];
+
+  return {
+    originalId:
+      typeof originalId === 'string' || typeof originalId === 'number'
+        ? String(originalId)
+        : undefined,
+    documentId: firstNonEmptyString(topLevel.documentId, nested.documentId),
+    content: firstNonEmptyString(topLevel.content, topLevel.text, nested.content, nested.text),
+    metadata,
+  };
+}
+
+function parseCursor(cursor: string | undefined): string | number | undefined {
+  if (cursor && /^\d+$/.test(cursor)) {
+    const numericCursor = Number(cursor);
+    if (Number.isSafeInteger(numericCursor)) {
+      return numericCursor;
+    }
+  }
+  return cursor;
+}
 
 export interface QdrantClientConfig {
   url: string;
@@ -62,8 +131,17 @@ export class QdrantClientWrapper implements VectorStoreAdapter {
     if (this.initPromise) {
       return this.initPromise;
     }
-    this.initPromise = this._initialize();
-    return this.initPromise;
+    const initPromise = this._initialize();
+    this.initPromise = initPromise;
+    try {
+      await initPromise;
+    } catch (error) {
+      this.initialized = false;
+      if (this.initPromise === initPromise) {
+        this.initPromise = null;
+      }
+      throw error;
+    }
   }
 
   private async _initialize(): Promise<void> {
@@ -78,12 +156,8 @@ export class QdrantClientWrapper implements VectorStoreAdapter {
   }
 
   async collectionExists(collectionName: string): Promise<boolean> {
-    try {
-      const collections = await this.client.getCollections();
-      return collections.collections.some((c) => c.name === collectionName);
-    } catch {
-      return false;
-    }
+    const collections = await this.client.getCollections();
+    return collections.collections.some((c) => c.name === collectionName);
   }
 
   async createCollection(
@@ -102,9 +176,11 @@ export class QdrantClientWrapper implements VectorStoreAdapter {
     await this.client.upsert(this.config.collectionName, {
       points: [
         {
-          id: point.id,
+          id: toQdrantId(point.id),
           vector: point.vector,
-          payload: point.payload,
+          payload: UUID_PATTERN.test(point.id)
+            ? point.payload
+            : { ...point.payload, [ORIGINAL_ID_FIELD]: point.id },
         },
       ],
     });
@@ -116,30 +192,35 @@ export class QdrantClientWrapper implements VectorStoreAdapter {
       const batch = points.slice(i, i + batchSize);
       await this.client.upsert(this.config.collectionName, {
         points: batch.map((p) => ({
-          id: p.id,
+          id: toQdrantId(p.id),
           vector: p.vector,
-          payload: p.payload,
+          payload: UUID_PATTERN.test(p.id)
+            ? p.payload
+            : { ...p.payload, [ORIGINAL_ID_FIELD]: p.id },
         })),
       });
     }
   }
 
   async search(options: VectorStoreSearchOptions): Promise<RetrievalResult[]> {
-    const results = await this.client.search(this.config.collectionName, {
-      vector: options.vector,
+    const response = await this.client.query(this.config.collectionName, {
+      query: options.vector,
       limit: options.topK,
       with_payload: true,
       filter: options.filter ? this.buildStandardFilter(options.filter) : undefined,
     });
 
-    return results.map((result) => ({
-      chunkId: result.id as string,
-      documentId: (result.payload?.documentId as string) ?? '',
-      content: (result.payload?.content as string) ?? '',
-      score: result.score,
-      source: 'vector',
-      metadata: (result.payload as Record<string, unknown>) ?? {},
-    }));
+    return response.points.map((result) => {
+      const decoded = decodePayload(result.payload);
+      return {
+        chunkId: decoded.originalId ?? String(result.id),
+        documentId: decoded.documentId,
+        content: decoded.content,
+        score: result.score,
+        source: 'vector',
+        metadata: decoded.metadata,
+      };
+    });
   }
 
   buildStandardFilter(filter: StandardFilter): Schemas['Filter'] {
@@ -254,17 +335,20 @@ export class QdrantClientWrapper implements VectorStoreAdapter {
   ): Promise<{ points: VectorStorePoint[]; nextCursor?: string }> {
     const result = await this.client.scroll(collectionName, {
       limit: options?.batchSize ?? 100,
-      offset: options?.cursor,
+      offset: parseCursor(options?.cursor),
       with_payload: true,
       with_vector: true,
     });
 
     return {
-      points: result.points.map((p) => ({
-        id: p.id as string,
-        vector: p.vector as number[],
-        payload: (p.payload as Record<string, unknown>) ?? {},
-      })),
+      points: result.points.map((p) => {
+        const decoded = decodePayload(p.payload);
+        return {
+          id: decoded.originalId ?? String(p.id),
+          vector: p.vector as number[],
+          payload: decoded.metadata,
+        };
+      }),
       nextCursor: result.next_page_offset != null ? String(result.next_page_offset) : undefined,
     };
   }

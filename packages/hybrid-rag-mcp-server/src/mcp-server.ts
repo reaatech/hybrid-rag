@@ -7,6 +7,7 @@ import {
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
 import { getLogger } from '@reaatech/hybrid-rag-observability';
+import packageJson from '../package.json' with { type: 'json' };
 
 const logger = getLogger();
 
@@ -39,7 +40,7 @@ export class MCPServer {
     this.server = new Server(
       {
         name: config.name ?? 'hybrid-rag',
-        version: config.version ?? '2.0.0',
+        version: config.version ?? packageJson.version,
       },
       {
         capabilities: {
