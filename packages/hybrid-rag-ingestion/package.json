@@ -42,7 +42,7 @@
     "pdf-parse": "^2.4.5",
     "cheerio": "^1.0.0",
     "marked": "^18.0.4",
-    "compromise": "^14.15.1",
+    "compromise": "^14.21.0",
     "tiktoken": "^1.0.19"
   },
   "devDependencies": {
