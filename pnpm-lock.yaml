@@ -284,8 +284,8 @@ importers:
   packages/hybrid-rag-azure-ai-search:
     dependencies:
       '@azure/search-documents':
-        specifier: ^13.0.0
-        version: 13.0.0(supports-color@7.2.0)
+        specifier: ^13.1.0
+        version: 13.1.0(supports-color@7.2.0)
       '@reaatech/hybrid-rag':
         specifier: workspace:*
         version: link:../hybrid-rag
@@ -394,7 +394,7 @@ importers:
         version: link:../hybrid-rag
       openai:
         specifier: ^7.62.0
-        version: 7.77.0(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
+        version: 7.74.1(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
     devDependencies:
       tsup:
         specifier: ^9.0.0
@@ -596,7 +596,7 @@ importers:
         version: link:../hybrid-rag
       mongodb:
         specifier: ^7.9.0
-        version: 7.10.1
+        version: 7.10.0
     devDependencies:
       tsup:
         specifier: ^9.0.0
@@ -799,7 +799,7 @@ importers:
         version: link:../hybrid-rag-qdrant
       openai:
         specifier: ^7.62.0
-        version: 7.77.0(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
+        version: 7.74.1(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
     devDependencies:
       '@reaatech/hybrid-rag-azure-ai-search':
         specifier: workspace:*
@@ -1012,9 +1012,9 @@ packages:
     resolution: {integrity: sha512-iY8yvjE0y651BixKNPgmv1WrQc+GZ142sb0z4gYnChDDY2YqI4P/jsSopBWrKfAt7LOJAkOXt7rC/hms+WclQQ==}
     engines: {node: '>=18.0.0'}
 
-  '@azure-rest/core-client@2.6.1':
-    resolution: {integrity: sha512-KzI10qnkWTsVS2yRBUdc8NLUJ1rOm+292mYs7Pe9wqAj/jv4bRskVm1l8XkKeVTN0OCQtrU5RG0Yhjbz1Wmg7g==}
-    engines: {node: '>=20.0.0'}
+  '@azure-rest/core-client@2.9.0':
+    resolution: {integrity: sha512-6933vNLqh06RR7rumnrq3UZIeBtRLeBHDPMrieDPIljiCaMMwt0nRw++nd3TOxiohtasNtm29rC+b/9ZVKCOqg==}
+    engines: {node: '>=22.0.0'}
 
   '@azure/abort-controller@2.1.2':
     resolution: {integrity: sha512-nBrLsEWm4J2u5LpAPjxADTlq3trDgVZZXHNKabeXZtpq3d3AbN/KGO82R87rdDz5/lYB024rtEf10/q0urNgsA==}
@@ -1028,6 +1028,10 @@ packages:
     resolution: {integrity: sha512-PpLsoDQ3AMmKZ0VU+0GrmqMxgp/sExjlVm4R+nLWngeoEGAzOIPVifaxKGU5gMv+nWELUoHfvrolWD+ZS/nFJg==}
     engines: {node: '>=20.0.0'}
 
+  '@azure/core-sse@2.4.0':
+    resolution: {integrity: sha512-BFNVsoYE843I/q5/OFNHpaYN8TK8W99OwU9ipToYXdwB14o92A16ZjD6JW/BZ8kO7fWSM4jK2EoojAQmXAOExw==}
+    engines: {node: '>=22.0.0'}
+
   '@azure/core-tracing@1.3.1':
     resolution: {integrity: sha512-9MWKevR7Hz8kNzzPLfX4EAtGM2b8mr50HPDBvio96bURP/9C+HjdH3sBlLSNNrvRAr5/k/svoH457gB5IKpmwQ==}
     engines: {node: '>=20.0.0'}
@@ -1040,9 +1044,9 @@ packages:
     resolution: {integrity: sha512-fCqPIfOcLE+CGqGPd66c8bZpwAji98tZ4JI9i/mlTNTlsIWslCfpg48s/ypyLxZTump5sypjrKn2/kY7q8oAbA==}
     engines: {node: '>=20.0.0'}
 
-  '@azure/search-documents@13.0.0':
-    resolution: {integrity: sha512-vFdbPUaH7epWcZl+8IjgBd4li8CLyzH55gIbncpGrcHdGNhf1i4n+LUNx96k3acYr1hWRuXqQol52VQ7GN+x1Q==}
-    engines: {node: '>=20.0.0'}
+  '@azure/search-documents@13.1.0':
+    resolution: {integrity: sha512-fLTFVYa7cMw6mbwlyCjg56gwzG4SWdcId53q0hLpBqo8Jsd9flxzXv4kiUD9HPurL9vC0rMaHy67tOukjX38Ig==}
+    engines: {node: '>=22.0.0'}
 
   '@babel/helper-string-parser@7.29.20':
     resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
@@ -1492,8 +1496,8 @@ packages:
       '@cfworker/json-schema':
         optional: true
 
-  '@mongodb-js/saslprep@1.6.6':
-    resolution: {integrity: sha512-8YBBSPM/akRk9Rw8UKWfI4v9vLsNVWq+93+Wp6eI4VW8gORXvht99dVQtAk7O5pX0YIxEMfXXi4XLIrJal7h6g==}
+  '@mongodb-js/saslprep@1.6.5':
+    resolution: {integrity: sha512-MTNAZgvIvwTvtlrO2kvvdbI2NsGwBsEvBgTOSu8QelLlqbILl5xu7HyketKDgbvfsKFVkCTbAbZrWZKEuJlJsw==}
 
   '@napi-rs/canvas-android-arm64@0.1.80':
     resolution: {integrity: sha512-sk7xhN/MoXeuExlggf91pNziBxLPVUqF2CAVnB57KLG/pz7+U5TKG8eXdc3pm0d7Od0WreB6ZKLj37sX9muGOQ==}
@@ -2177,6 +2181,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@typespec/ts-http-runtime@0.3.11':
+    resolution: {integrity: sha512-KZlacW7zFdcIOAcpNiV5U9fy0Tfgw7xdEc4rVyuUtQS+UR1Sn32PXuAz+AJ70Y0yzTWh62/pEEpFmWUJl6YySw==}
+    engines: {node: '>=22.0.0'}
+
   '@typespec/ts-http-runtime@0.3.6':
     resolution: {integrity: sha512-jIXhD0eWQ1JA6ln/5Dltyx22UxWNrw0hZmhy2rlv6m6KgF7kplHx3g0fzi09lNmTJQRR91OlemYp3xFnvDK9og==}
     engines: {node: '>=20.0.0'}
@@ -2324,8 +2332,8 @@ packages:
     resolution: {integrity: sha512-WIsKqkSC0ABoBJuT1LEX+2HEvNmNKKgnTAyd0fL8qzK4SH2i9NXg+t08YtdZp/V9IZ33cxe3iV4yM0qg8lMQng==}
     engines: {node: '>=16.20.1'}
 
-  bson@7.4.0:
-    resolution: {integrity: sha512-zFNJ0eg6BmjzPzZRrwJzh67B9BIRQglcfD9TLJen6hazs2OCBo8xzpRXhcAVhJF/L+7zUlyTgceVBszLqwiHOg==}
+  bson@7.3.4:
+    resolution: {integrity: sha512-eb33j2Ha6xgygjJ8bhI3sYaI9cLAbSaopZLRJQ5/rxk32XyBSoVVcbeHIzVGJx1SyQpyyoElkoEZgQrg+RVVoA==}
     engines: {node: '>=20.19.0'}
 
   buffer@6.0.3:
@@ -2988,8 +2996,8 @@ packages:
     resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
     engines: {node: '>=20.19.0'}
 
-  mongodb@7.10.1:
-    resolution: {integrity: sha512-U6YbQgk4cW3Rj0JfCK/aIqIYeJiQufvj4IsLPrNY4jNyBCbxkSkkiv+Jy5sEY6lx1iWSgKAbr2yS2EL1gTWOPg==}
+  mongodb@7.10.0:
+    resolution: {integrity: sha512-BQuCo2KC+3iqWKYDJNMX3m/v5brHryW8HFzNLhZ0JVhfAxmAYd9n7bnFrbUj01vhQB6jc3EibillgxioT9ruxw==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.806.0
@@ -3080,8 +3088,8 @@ packages:
   one-time@1.0.0:
     resolution: {integrity: sha512-5DXOiRKwuSEcQ/l0kGCF6Q3jcADFv5tSmRaJck/OqkVFcOzutB134KRSfF0xDrL39MNnqxbHBbUUcjZIhTgb2g==}
 
-  openai@7.77.0:
-    resolution: {integrity: sha512-+AIX9mYIEaI8aFPf7F9CMKgPUuvMYz1GknTiNb37+gXYrXy7R1eKCCKzGayFoFNnpqYIqhmMW0t2X4qI1+DDTQ==}
+  openai@7.74.1:
+    resolution: {integrity: sha512-2XXU2YPPmhc9MxX6C9qmQa7WjhbTRjh3Ix1j70Etcng51iwXu3G85NT5xLgfQq+vugkn4MZd66T0kUA8cgdxFA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
@@ -4045,13 +4053,13 @@ snapshots:
 
   '@aws/lambda-invoke-store@0.2.4': {}
 
-  '@azure-rest/core-client@2.6.1(supports-color@7.2.0)':
+  '@azure-rest/core-client@2.9.0(supports-color@7.2.0)':
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@azure/core-auth': 1.10.1(supports-color@7.2.0)
       '@azure/core-rest-pipeline': 1.24.0(supports-color@7.2.0)
       '@azure/core-tracing': 1.3.1
-      '@typespec/ts-http-runtime': 0.3.6(supports-color@7.2.0)
+      '@typespec/ts-http-runtime': 0.3.11(supports-color@7.2.0)
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
@@ -4080,6 +4088,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@azure/core-sse@2.4.0':
+    dependencies:
+      tslib: 2.8.1
+
   '@azure/core-tracing@1.3.1':
     dependencies:
       tslib: 2.8.1
@@ -4099,11 +4111,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/search-documents@13.0.0(supports-color@7.2.0)':
+  '@azure/search-documents@13.1.0(supports-color@7.2.0)':
     dependencies:
-      '@azure-rest/core-client': 2.6.1(supports-color@7.2.0)
+      '@azure-rest/core-client': 2.9.0(supports-color@7.2.0)
       '@azure/core-auth': 1.10.1(supports-color@7.2.0)
       '@azure/core-rest-pipeline': 1.24.0(supports-color@7.2.0)
+      '@azure/core-sse': 2.4.0
       '@azure/core-tracing': 1.3.1
       '@azure/core-util': 1.13.1(supports-color@7.2.0)
       '@azure/logger': 1.3.0(supports-color@7.2.0)
@@ -4508,7 +4521,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@mongodb-js/saslprep@1.6.6':
+  '@mongodb-js/saslprep@1.6.5':
     dependencies:
       sparse-bitfield: 3.0.3
 
@@ -5067,6 +5080,14 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
+  '@typespec/ts-http-runtime@0.3.11(supports-color@7.2.0)':
+    dependencies:
+      http-proxy-agent: 7.0.2(supports-color@7.2.0)
+      https-proxy-agent: 7.0.6(supports-color@7.2.0)
+      tslib: 2.8.1
+    transitivePeerDependencies:
+      - supports-color
+
   '@typespec/ts-http-runtime@0.3.6(supports-color@7.2.0)':
     dependencies:
       http-proxy-agent: 7.0.2(supports-color@7.2.0)
@@ -5244,7 +5265,7 @@ snapshots:
 
   bson@6.10.4: {}
 
-  bson@7.4.0: {}
+  bson@7.3.4: {}
 
   buffer@6.0.3:
     dependencies:
@@ -5897,10 +5918,10 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb@7.10.1:
+  mongodb@7.10.0:
     dependencies:
-      '@mongodb-js/saslprep': 1.6.6
-      bson: 7.4.0
+      '@mongodb-js/saslprep': 1.6.5
+      bson: 7.3.4
       mongodb-connection-string-url: 7.0.3
 
   ms@2.1.3: {}
@@ -5960,7 +5981,7 @@ snapshots:
     dependencies:
       fn.name: 1.1.0
 
-  openai@7.77.0(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7):
+  openai@7.74.1(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.52
       '@smithy/signature-v4': 5.4.6
