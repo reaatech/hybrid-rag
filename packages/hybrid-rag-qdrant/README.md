@@ -56,11 +56,15 @@ await client.upsertPoint({
 const results = await client.search({
   vector: queryEmbedding,
   topK: 10,
-  filter: { department: 'engineering' },
+  filter: { 'metadata.department': 'engineering' },
 });
 
 console.log(results[0].content, results[0].score);
 ```
+
+Qdrant accepts UUID and unsigned-integer point IDs. The adapter preserves valid UUIDs and deterministically maps every other string ID to UUID v5, retaining the original ID internally so search and scan results return the caller's ID. Legacy numeric IDs are returned as strings. Content decoding supports top-level `content` or `text` and nested `metadata.content` or `metadata.text`; nested metadata is also flattened into result metadata, with top-level fields taking precedence.
+
+Filters must match the stored payload shape. Ingested document metadata is nested under `metadata`, so filter it with keys such as `metadata.department`.
 
 ## API Reference
 

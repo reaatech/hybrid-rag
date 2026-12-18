@@ -209,8 +209,17 @@ export class RAGPipeline {
       return this.initPromise;
     }
 
-    this.initPromise = this._initialize();
-    return this.initPromise;
+    const initPromise = this._initialize();
+    this.initPromise = initPromise;
+    try {
+      await initPromise;
+    } catch (error) {
+      this.initialized = false;
+      if (this.initPromise === initPromise) {
+        this.initPromise = null;
+      }
+      throw error;
+    }
   }
 
   private async _initialize(): Promise<void> {

@@ -158,8 +158,21 @@ describe('QdrantClientWrapper', () => {
       const p2 = wrapper.initialize();
       resolveGet({ collections: [] });
       await Promise.all([p1, p2]);
-      // Only one getCollections call despite two initialize() invocations.
       expect(mockGetCollections).toHaveBeenCalledTimes(1);
+    });
+
+    it('should propagate collection lookup failures without attempting creation', async () => {
+      mockGetCollections.mockRejectedValue(new Error('authentication failed'));
+      await expect(wrapper.initialize()).rejects.toThrow('authentication failed');
+      expect(mockCreateCollection).not.toHaveBeenCalled();
+    });
+
+    it('should retry successfully after rejected collection creation', async () => {
+      mockCreateCollection.mockRejectedValueOnce(new Error('temporary failure'));
+      await expect(wrapper.initialize()).rejects.toThrow('temporary failure');
+      await expect(wrapper.initialize()).resolves.toBeUndefined();
+      expect(mockGetCollections).toHaveBeenCalledTimes(2);
+      expect(mockCreateCollection).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -174,9 +187,9 @@ describe('QdrantClientWrapper', () => {
       expect(await wrapper.collectionExists('non-existent')).toBe(false);
     });
 
-    it('should return false when the API throws', async () => {
+    it('should propagate API errors', async () => {
       mockGetCollections.mockRejectedValue(new Error('boom'));
-      expect(await wrapper.collectionExists('test-collection')).toBe(false);
+      await expect(wrapper.collectionExists('test-collection')).rejects.toThrow('boom');
     });
   });
 
@@ -190,15 +203,38 @@ describe('QdrantClientWrapper', () => {
   });
 
   describe('upsertPoint', () => {
-    it('should upsert a single point with id, vector, and payload', async () => {
+    it('should map arbitrary IDs to UUID v5 and retain the original ID in payload', async () => {
       await wrapper.upsertPoint({
         id: 'p1',
         vector: [0.1, 0.2],
         payload: { documentId: 'd1', content: 'hello' },
       });
-      expect(mockUpsert).toHaveBeenCalledWith('test-collection', {
-        points: [{ id: 'p1', vector: [0.1, 0.2], payload: { documentId: 'd1', content: 'hello' } }],
+      const point = mockUpsert.mock.calls[0][1].points[0];
+      expect(point.id).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+      expect(point).toEqual({
+        id: point.id,
+        vector: [0.1, 0.2],
+        payload: { documentId: 'd1', content: 'hello', _hybridRagId: 'p1' },
       });
+    });
+
+    it('should preserve valid UUIDs without adding a reserved payload field', async () => {
+      const id = '123e4567-e89b-42d3-a456-426614174000';
+      await wrapper.upsertPoint({ id, vector: [0.1], payload: { content: 'hello' } });
+      expect(mockUpsert).toHaveBeenCalledWith('test-collection', {
+        points: [{ id, vector: [0.1], payload: { content: 'hello' } }],
+      });
+    });
+
+    it('should map IDs deterministically without collisions', async () => {
+      await wrapper.upsertPoint({ id: 'same-id', vector: [1], payload: {} });
+      await makeWrapper().upsertPoint({ id: 'same-id', vector: [1], payload: {} });
+      await wrapper.upsertPoint({ id: 'different-id', vector: [1], payload: {} });
+      const ids = mockUpsert.mock.calls.map((call) => call[1].points[0].id);
+      expect(ids[0]).toBe(ids[1]);
+      expect(ids[2]).not.toBe(ids[0]);
     });
   });
 
@@ -210,12 +246,15 @@ describe('QdrantClientWrapper', () => {
       ];
       await wrapper.upsertBatch(points);
       expect(mockUpsert).toHaveBeenCalledTimes(1);
-      expect(mockUpsert).toHaveBeenCalledWith('test-collection', {
-        points: [
-          { id: 'a', vector: [1], payload: { x: 1 } },
-          { id: 'b', vector: [2], payload: { x: 2 } },
-        ],
-      });
+      const sentPoints = mockUpsert.mock.calls[0][1].points;
+      expect(sentPoints).toHaveLength(2);
+      expect(sentPoints[0].id).not.toBe('a');
+      expect(sentPoints[1].id).not.toBe('b');
+      expect(sentPoints[0].id).not.toBe(sentPoints[1].id);
+      expect(sentPoints.map((point: { payload: unknown }) => point.payload)).toEqual([
+        { x: 1, _hybridRagId: 'a' },
+        { x: 2, _hybridRagId: 'b' },
+      ]);
     });
 
     it('should split into multiple batches of 100', async () => {
@@ -240,9 +279,14 @@ describe('QdrantClientWrapper', () => {
     it('should map results to RetrievalResult and pass options', async () => {
       mockSearch.mockResolvedValue([
         {
-          id: 'c1',
+          id: '123e4567-e89b-52d3-a456-426614174000',
           score: 0.9,
-          payload: { documentId: 'd1', content: 'text', extra: true },
+          payload: {
+            _hybridRagId: 'c1',
+            documentId: 'd1',
+            content: 'text',
+            extra: true,
+          },
         },
       ]);
       const results = await wrapper.search({ vector: [0.1, 0.2], topK: 5 });
@@ -265,16 +309,89 @@ describe('QdrantClientWrapper', () => {
     });
 
     it('should default missing payload fields to empty strings/object', async () => {
-      mockSearch.mockResolvedValue([{ id: 'c2', score: 0.5, payload: undefined }]);
+      mockSearch.mockResolvedValue([{ id: 42, score: 0.5, payload: undefined }]);
       const results = await wrapper.search({ vector: [0.3], topK: 1 });
       expect(results[0]).toEqual({
-        chunkId: 'c2',
+        chunkId: '42',
         documentId: '',
         content: '',
         score: 0.5,
         source: 'vector',
         metadata: {},
       });
+    });
+
+    it('should decode legacy text and nested document metadata', async () => {
+      mockSearch.mockResolvedValue([
+        {
+          id: '123e4567-e89b-52d3-a456-426614174000',
+          score: 0.8,
+          payload: {
+            _hybridRagId: 'chunk-1',
+            text: 'legacy text',
+            metadata: { documentId: 'doc-1', department: 'engineering' },
+          },
+        },
+      ]);
+      const [result] = await wrapper.search({ vector: [0.1], topK: 1 });
+      expect(result).toEqual({
+        chunkId: 'chunk-1',
+        documentId: 'doc-1',
+        content: 'legacy text',
+        score: 0.8,
+        source: 'vector',
+        metadata: {
+          text: 'legacy text',
+          documentId: 'doc-1',
+          department: 'engineering',
+          metadata: { documentId: 'doc-1', department: 'engineering' },
+        },
+      });
+    });
+
+    it('should skip empty content and prefer canonical top-level metadata fields', async () => {
+      mockSearch.mockResolvedValue([
+        {
+          id: '123e4567-e89b-52d3-a456-426614174000',
+          score: 0.7,
+          payload: {
+            content: '',
+            text: 'fallback text',
+            documentId: 'canonical-doc',
+            department: 'canonical',
+            metadata: {
+              content: 'nested content',
+              documentId: 'nested-doc',
+              department: 'nested',
+              region: 'us',
+            },
+          },
+        },
+      ]);
+      const [result] = await wrapper.search({ vector: [0.1], topK: 1 });
+      expect(result.content).toBe('fallback text');
+      expect(result.documentId).toBe('canonical-doc');
+      expect(result.metadata).toMatchObject({
+        content: '',
+        text: 'fallback text',
+        documentId: 'canonical-doc',
+        department: 'canonical',
+        region: 'us',
+      });
+    });
+
+    it('should decode nested content and tolerate non-object metadata', async () => {
+      mockSearch.mockResolvedValue([
+        {
+          id: 7,
+          score: 0.6,
+          payload: { metadata: { content: 'nested content', text: 'ignored' } },
+        },
+        { id: 8, score: 0.5, payload: { text: 'plain text', metadata: null } },
+      ]);
+      const results = await wrapper.search({ vector: [0.1], topK: 2 });
+      expect(results.map((result) => result.content)).toEqual(['nested content', 'plain text']);
+      expect(results.map((result) => result.chunkId)).toEqual(['7', '8']);
     });
 
     it('should build and pass a filter when provided', async () => {
@@ -505,10 +622,14 @@ describe('QdrantClientWrapper', () => {
     it('should map scroll results to points with defaults', async () => {
       mockScroll.mockResolvedValue({
         points: [
-          { id: 'p1', vector: [1, 2], payload: { a: 1 } },
-          { id: 'p2', vector: [3, 4], payload: undefined },
+          {
+            id: '123e4567-e89b-52d3-a456-426614174000',
+            vector: [1, 2],
+            payload: { _hybridRagId: 'p1', a: 1, metadata: { department: 'docs' } },
+          },
+          { id: 2, vector: [3, 4], payload: undefined },
         ],
-        next_page_offset: 'cursor-2',
+        next_page_offset: 2,
       });
       const result = await wrapper.scanPoints('test-collection');
       expect(mockScroll).toHaveBeenCalledWith('test-collection', {
@@ -519,22 +640,39 @@ describe('QdrantClientWrapper', () => {
       });
       expect(result).toEqual({
         points: [
-          { id: 'p1', vector: [1, 2], payload: { a: 1 } },
-          { id: 'p2', vector: [3, 4], payload: {} },
+          {
+            id: 'p1',
+            vector: [1, 2],
+            payload: {
+              a: 1,
+              department: 'docs',
+              metadata: { department: 'docs' },
+            },
+          },
+          { id: '2', vector: [3, 4], payload: {} },
         ],
-        nextCursor: 'cursor-2',
+        nextCursor: '2',
       });
     });
 
     it('should pass batchSize and cursor options through', async () => {
       mockScroll.mockResolvedValue({ points: [], next_page_offset: null });
-      await wrapper.scanPoints('test-collection', { batchSize: 25, cursor: 'abc' });
+      await wrapper.scanPoints('test-collection', { batchSize: 25, cursor: '99' });
       expect(mockScroll).toHaveBeenCalledWith('test-collection', {
         limit: 25,
-        offset: 'abc',
+        offset: 99,
         with_payload: true,
         with_vector: true,
       });
+    });
+
+    it('should preserve UUID cursors', async () => {
+      const cursor = '123e4567-e89b-52d3-a456-426614174000';
+      await wrapper.scanPoints('test-collection', { cursor });
+      expect(mockScroll).toHaveBeenCalledWith(
+        'test-collection',
+        expect.objectContaining({ offset: cursor }),
+      );
     });
 
     it('should return undefined nextCursor when there is no next page', async () => {
