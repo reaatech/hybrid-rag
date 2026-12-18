@@ -1,7 +1,7 @@
 ---
 agent_id: "hybrid-rag"
 display_name: "Hybrid RAG (Qdrant)"
-version: "2.0.0"
+version: "2.0.1"
 description: "Multi-vector-database hybrid search RAG with 15 supported backends (Qdrant, Pinecone, Weaviate, Chroma, PgVector, Milvus, Elasticsearch, OpenSearch, Redis, MongoDB, Azure AI Search, LanceDB, Vespa, Supabase, Sandbox)"
 type: "mcp"
 confidence_threshold: 0.9
