@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/hybrid-rag-ingestion",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Document loading, preprocessing, and chunking strategies for hybrid RAG systems",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/hybrid-rag-observability",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Structured logging, tracing, and metrics for hybrid RAG systems",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

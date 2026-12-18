@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/hybrid-rag-embedding",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Provider-agnostic embedding generation for hybrid RAG systems",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

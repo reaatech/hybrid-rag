@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/hybrid-rag-migration",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cross-vector-database migration tools for hybrid RAG systems",
   "license": "MIT",
   "type": "module",
