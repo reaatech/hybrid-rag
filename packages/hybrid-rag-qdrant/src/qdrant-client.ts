@@ -203,14 +203,14 @@ export class QdrantClientWrapper implements VectorStoreAdapter {
   }
 
   async search(options: VectorStoreSearchOptions): Promise<RetrievalResult[]> {
-    const results = await this.client.search(this.config.collectionName, {
-      vector: options.vector,
+    const response = await this.client.query(this.config.collectionName, {
+      query: options.vector,
       limit: options.topK,
       with_payload: true,
       filter: options.filter ? this.buildStandardFilter(options.filter) : undefined,
     });
 
-    return results.map((result) => {
+    return response.points.map((result) => {
       const decoded = decodePayload(result.payload);
       return {
         chunkId: decoded.originalId ?? String(result.id),

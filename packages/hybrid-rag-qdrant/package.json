@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@reaatech/hybrid-rag": "workspace:*",
-    "@qdrant/js-client-rest": "^1.11.0"
+    "@qdrant/js-client-rest": "^1.20.0"
   },
   "devDependencies": {
     "tsup": "^9.0.0",

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mockGetCollections = vi.fn();
 const mockCreateCollection = vi.fn();
 const mockUpsert = vi.fn();
-const mockSearch = vi.fn();
+const mockQuery = vi.fn();
 const mockDeleteCollection = vi.fn();
 const mockGetCollection = vi.fn();
 const mockScroll = vi.fn();
@@ -14,7 +14,7 @@ vi.mock('@qdrant/js-client-rest', () => {
     getCollections = mockGetCollections;
     createCollection = mockCreateCollection;
     upsert = mockUpsert;
-    search = mockSearch;
+    query = mockQuery;
     deleteCollection = mockDeleteCollection;
     getCollection = mockGetCollection;
     scroll = mockScroll;
@@ -29,6 +29,10 @@ vi.mock('@qdrant/js-client-rest', () => {
 });
 
 import { QdrantClientWrapper } from './qdrant-client.js';
+
+function mockQueryPoints(points: unknown[]): void {
+  mockQuery.mockResolvedValue({ points });
+}
 
 function makeWrapper(
   overrides: Partial<ConstructorParameters<typeof QdrantClientWrapper>[0]> = {},
@@ -52,7 +56,7 @@ describe('QdrantClientWrapper', () => {
     mockGetCollections.mockResolvedValue({ collections: [] });
     mockCreateCollection.mockResolvedValue({});
     mockUpsert.mockResolvedValue({});
-    mockSearch.mockResolvedValue([]);
+    mockQuery.mockResolvedValue({ points: [] });
     mockDeleteCollection.mockResolvedValue({});
     mockGetCollection.mockResolvedValue({
       points_count: 100,
@@ -277,7 +281,7 @@ describe('QdrantClientWrapper', () => {
 
   describe('search', () => {
     it('should map results to RetrievalResult and pass options', async () => {
-      mockSearch.mockResolvedValue([
+      mockQueryPoints([
         {
           id: '123e4567-e89b-52d3-a456-426614174000',
           score: 0.9,
@@ -290,8 +294,8 @@ describe('QdrantClientWrapper', () => {
         },
       ]);
       const results = await wrapper.search({ vector: [0.1, 0.2], topK: 5 });
-      expect(mockSearch).toHaveBeenCalledWith('test-collection', {
-        vector: [0.1, 0.2],
+      expect(mockQuery).toHaveBeenCalledWith('test-collection', {
+        query: [0.1, 0.2],
         limit: 5,
         with_payload: true,
         filter: undefined,
@@ -309,7 +313,7 @@ describe('QdrantClientWrapper', () => {
     });
 
     it('should default missing payload fields to empty strings/object', async () => {
-      mockSearch.mockResolvedValue([{ id: 42, score: 0.5, payload: undefined }]);
+      mockQuery.mockResolvedValue({ points: [{ id: 42, score: 0.5, payload: undefined }] });
       const results = await wrapper.search({ vector: [0.3], topK: 1 });
       expect(results[0]).toEqual({
         chunkId: '42',
@@ -322,7 +326,7 @@ describe('QdrantClientWrapper', () => {
     });
 
     it('should decode legacy text and nested document metadata', async () => {
-      mockSearch.mockResolvedValue([
+      mockQueryPoints([
         {
           id: '123e4567-e89b-52d3-a456-426614174000',
           score: 0.8,
@@ -350,7 +354,7 @@ describe('QdrantClientWrapper', () => {
     });
 
     it('should skip empty content and prefer canonical top-level metadata fields', async () => {
-      mockSearch.mockResolvedValue([
+      mockQueryPoints([
         {
           id: '123e4567-e89b-52d3-a456-426614174000',
           score: 0.7,
@@ -381,7 +385,7 @@ describe('QdrantClientWrapper', () => {
     });
 
     it('should decode nested content and tolerate non-object metadata', async () => {
-      mockSearch.mockResolvedValue([
+      mockQueryPoints([
         {
           id: 7,
           score: 0.6,
@@ -395,13 +399,13 @@ describe('QdrantClientWrapper', () => {
     });
 
     it('should build and pass a filter when provided', async () => {
-      mockSearch.mockResolvedValue([]);
+      mockQuery.mockResolvedValue({ points: [] });
       await wrapper.search({
         vector: [0.1],
         topK: 3,
         filter: { category: { $eq: 'news' } },
       });
-      const passedFilter = mockSearch.mock.calls[0][1].filter;
+      const passedFilter = mockQuery.mock.calls[0][1].filter;
       expect(passedFilter).toEqual({ must: [{ key: 'category', match: { value: 'news' } }] });
     });
   });
