@@ -35,6 +35,35 @@ interface MilvusRow {
   payload?: string | Record<string, unknown>;
 }
 
+function escapeMilvusString(value: string): string {
+  return (
+    value
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: escape every control character in filter literals
+      .replace(/[\x00-\x1F]/g, (character) => {
+        switch (character) {
+          case '\0':
+            return '\\0';
+          case '\b':
+            return '\\b';
+          case '\f':
+            return '\\f';
+          case '\n':
+            return '\\n';
+          case '\r':
+            return '\\r';
+          case '\t':
+            return '\\t';
+          case '\v':
+            return '\\v';
+          default:
+            return `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`;
+        }
+      })
+  );
+}
+
 export class MilvusClientWrapper implements VectorStoreAdapter {
   readonly provider = 'milvus' as const;
   readonly capabilities: VectorStoreCapabilities = {
@@ -254,7 +283,7 @@ export class MilvusClientWrapper implements VectorStoreAdapter {
 
     const conditions: string[] = [];
     for (const [key, value] of Object.entries(filter)) {
-      const field = `payload['${key.replace(/'/g, "\\'")}']`;
+      const field = `payload['${escapeMilvusString(key)}']`;
 
       if (value === null || value === undefined) {
         conditions.push(`${field} == null`);
@@ -281,7 +310,7 @@ export class MilvusClientWrapper implements VectorStoreAdapter {
   }
 
   private milvusValue(value: unknown): string {
-    if (typeof value === 'string') return `'${value.replace(/'/g, "\\'")}'`;
+    if (typeof value === 'string') return `'${escapeMilvusString(value)}'`;
     if (value === null) return 'null';
     return String(value);
   }
