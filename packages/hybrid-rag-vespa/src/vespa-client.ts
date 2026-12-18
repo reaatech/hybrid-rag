@@ -36,6 +36,35 @@ interface VespaQueryResponse {
   };
 }
 
+function escapeVespaString(value: string): string {
+  return (
+    value
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: escape every control character in filter literals
+      .replace(/[\x00-\x1F]/g, (character) => {
+        switch (character) {
+          case '\0':
+            return '\\0';
+          case '\b':
+            return '\\b';
+          case '\f':
+            return '\\f';
+          case '\n':
+            return '\\n';
+          case '\r':
+            return '\\r';
+          case '\t':
+            return '\\t';
+          case '\v':
+            return '\\v';
+          default:
+            return `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`;
+        }
+      })
+  );
+}
+
 export class VespaClientWrapper implements VectorStoreAdapter {
   readonly provider = 'vespa' as const;
   readonly capabilities: VectorStoreCapabilities = {
@@ -337,7 +366,7 @@ export class VespaClientWrapper implements VectorStoreAdapter {
   }
 
   private vespaValue(value: unknown): string {
-    if (typeof value === 'string') return `'${value.replace(/'/g, "\\'")}'`;
+    if (typeof value === 'string') return `'${escapeVespaString(value)}'`;
     if (value === null) return 'null';
     return String(value);
   }

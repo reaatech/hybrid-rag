@@ -1022,6 +1022,25 @@ describe('VespaClientWrapper', () => {
       expect(callBody.yql).toContain("field = 'it\\'s'");
     });
 
+    it('should escape backslashes, quotes, and control characters in string values', async () => {
+      const adapter = new VespaClientWrapper(validConfig);
+      await adapter.initialize();
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ root: { children: [] } }),
+      });
+      const malicious = `${String.raw`admin\' OR true`}\n\r\t\b\f\v\0\u0001`;
+
+      await adapter.search({
+        vector: [0.1],
+        topK: 5,
+        filter: { field: { $eq: malicious } },
+      });
+
+      const callBody = JSON.parse(mockFetch.mock.calls[0][1].body);
+      expect(callBody.yql).toContain(String.raw`field = 'admin\\\' OR true\n\r\t\b\f\v\0\u0001'`);
+    });
+
     it('should handle $eq null in vespa filter', async () => {
       const adapter = new VespaClientWrapper(validConfig);
       await adapter.initialize();

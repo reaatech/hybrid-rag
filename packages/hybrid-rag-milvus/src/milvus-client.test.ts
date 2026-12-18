@@ -592,6 +592,18 @@ describe('MilvusClientWrapper', () => {
       expect(expr).toBe("payload['it\\'s'] == 'value'");
     });
 
+    it('should escape backslashes, quotes, and control characters in values', async () => {
+      const malicious = `${String.raw`admin\' or true`}\n\r\t\b\f\v\0\u0001`;
+      const expr = await getExpr({ name: malicious });
+      expect(expr).toBe(String.raw`payload['name'] == 'admin\\\' or true\n\r\t\b\f\v\0\u0001'`);
+    });
+
+    it('should escape backslashes before quotes in field names', async () => {
+      const maliciousKey = String.raw`role\'] or true`;
+      const expr = await getExpr({ [maliciousKey]: 'safe' });
+      expect(expr).toBe(String.raw`payload['role\\\'] or true'] == 'safe'`);
+    });
+
     it('should handle $eq with null', async () => {
       const expr = await getExpr({ field: { $eq: null } });
       expect(expr).toBe("payload['field'] == null");
