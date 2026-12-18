@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/hybrid-rag-vespa",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Vespa vector database adapter for hybrid RAG systems",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

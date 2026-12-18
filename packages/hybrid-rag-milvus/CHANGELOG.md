@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2
+
+### Patch Changes
+
+- [#263](https://github.com/reaatech/hybrid-rag/pull/263) [`b30dd84`](https://github.com/reaatech/hybrid-rag/commit/b30dd84343f3f15e75066fb8d454f141476f6c8f) Thanks [@reaatech](https://github.com/reaatech)! - Escape backslashes, single quotes, and control characters in Milvus field keys and Milvus/Vespa string values to prevent filter-expression injection.
+
 ## 2.0.1
 
 ### Patch Changes
