@@ -47,7 +47,7 @@
     "@reaatech/hybrid-rag-evaluation": "workspace:*",
     "@reaatech/hybrid-rag-ingestion": "workspace:*",
     "@reaatech/hybrid-rag-migration": "workspace:*",
-    "commander": "^15.0.0",
+    "commander": "^15.1.0",
     "chalk": "^6.0.1",
     "cli-progress": "^3.12.0",
     "yaml": "^2.8.4"
