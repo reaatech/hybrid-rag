@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@reaatech/hybrid-rag": "workspace:*",
-    "@azure/search-documents": "^13.0.0"
+    "@azure/search-documents": "^13.1.0"
   },
   "devDependencies": {
     "tsup": "^9.0.0",
