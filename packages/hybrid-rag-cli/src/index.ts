@@ -7,6 +7,7 @@ import { createMCPServer } from '@reaatech/hybrid-rag-mcp-server';
 import { RAGPipeline, type RAGPipelineConfig } from '@reaatech/hybrid-rag-pipeline';
 import { Command } from 'commander';
 import { parse as load } from 'yaml';
+import packageJson from '../package.json' with { type: 'json' };
 import { type AblateOptions, ablateCommand } from './commands/ablate.js';
 import { type BenchmarkOptions, benchmarkCommand } from './commands/benchmark.js';
 import { type BenchmarkDbOptions, benchmarkDbCommand } from './commands/benchmark-db.js';
@@ -30,7 +31,7 @@ interface GlobalOptions {
 let pipeline: RAGPipeline | null = null;
 
 function readPackageVersion(): string {
-  return '0.1.1';
+  return packageJson.version;
 }
 
 /**

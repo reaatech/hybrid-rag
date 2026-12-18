@@ -6,8 +6,8 @@ Thank you for your interest in contributing! This guide will help you get starte
 
 ### Prerequisites
 
-- Node.js 22+ (use `.nvmrc` for version)
-- npm or pnpm
+- Node.js 22.18+ (use `.nvmrc` for version)
+- pnpm 12.29.0 (managed by Corepack)
 - Docker (for local testing with Qdrant)
 
 ### Initial Setup
@@ -18,7 +18,7 @@ git clone https://github.com/reaatech/hybrid-rag.git
 cd hybrid-rag
 
 # Install dependencies
-npm install
+pnpm install --frozen-lockfile
 
 # Start Qdrant for development
 docker run -d -p 6333:6333 qdrant/qdrant
@@ -39,42 +39,42 @@ cp .env.example .env
 
 ```bash
 # All tests
-npm test
+pnpm test
 
 # Unit tests only
-npm run test:unit
+pnpm test:unit
 
 # Integration tests (requires Qdrant)
-npm run test:integration
+pnpm test:integration
 
 # With coverage
-npm run test:coverage
+pnpm test:coverage
 ```
 
 ### Linting and Formatting
 
 ```bash
 # Lint
-npm run lint
+pnpm lint
 
 # Fix lint issues
-npm run lint:fix
+pnpm lint:fix
 
 # Format code
-npm run format
+pnpm format
 
 # Check formatting
-npm run format:check
+pnpm format:check
 ```
 
 ### Building
 
 ```bash
 # Build the project
-npm run build
+pnpm build
 
 # Watch mode for development
-npm run dev
+pnpm dev
 ```
 
 ## Adding New Features

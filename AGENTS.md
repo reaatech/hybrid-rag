@@ -257,10 +257,12 @@ Skills represent the atomic capabilities of the RAG system. Each skill correspon
 
 ## Getting Started (Development)
 
+Use Node.js 22.18 or newer and the Corepack-managed pnpm 12.29.0 toolchain.
+
 ```bash
 git clone https://github.com/reaatech/hybrid-rag.git
 cd hybrid-rag
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 pnpm test
 pnpm lint

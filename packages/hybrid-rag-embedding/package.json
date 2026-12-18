@@ -38,12 +38,15 @@
   },
   "dependencies": {
     "@reaatech/hybrid-rag": "workspace:*",
-    "openai": "^6.38.0",
+    "openai": "^7.62.0",
     "@google/generative-ai": "^0.24.1"
   },
   "devDependencies": {
-    "tsup": "^8.4.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.6"
+    "tsup": "^9.0.0",
+    "typescript": "6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import packageJson from '../package.json' with { type: 'json' };
 
 // --- Workspace mocks -------------------------------------------------------
 const initializeMock = vi.fn();
@@ -126,6 +127,12 @@ describe('CLI index', () => {
     vi.restoreAllMocks();
     process.argv = ORIGINAL_ARGV;
     process.env = { ...ORIGINAL_ENV };
+  });
+
+  it('reports the package manifest version', async () => {
+    const writeSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    await runCli(['--version']);
+    expect(writeSpy).toHaveBeenCalledWith(`${packageJson.version}\n`);
   });
 
   it('runs the server command and initializes the pipeline (default lancedb)', async () => {
