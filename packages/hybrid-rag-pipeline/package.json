@@ -42,7 +42,7 @@
     "@reaatech/hybrid-rag-embedding": "workspace:*",
     "@reaatech/hybrid-rag-retrieval": "workspace:*",
     "@reaatech/hybrid-rag-observability": "workspace:*",
-    "@reaatech/context-window-planner": "^0.1.0"
+    "@reaatech/context-window-planner": "^0.1.1"
   },
   "devDependencies": {
     "tsup": "^9.0.0",
