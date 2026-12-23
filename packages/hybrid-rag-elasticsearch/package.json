@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@reaatech/hybrid-rag": "workspace:*",
-    "@elastic/elasticsearch": "^8.16.0"
+    "@elastic/elasticsearch": "^9.6.1"
   },
   "devDependencies": {
     "tsup": "^9.0.0",
