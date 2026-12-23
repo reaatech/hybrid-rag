@@ -714,8 +714,8 @@ importers:
   packages/hybrid-rag-pipeline:
     dependencies:
       '@reaatech/context-window-planner':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@reaatech/hybrid-rag':
         specifier: workspace:*
         version: link:../hybrid-rag
@@ -1722,8 +1722,8 @@ packages:
   '@reaatech/agent-budget-types@0.1.1':
     resolution: {integrity: sha512-hYUmwchlv6fVBBtCRUKHgo/3ciIFwAA7lzFUYu11KchGLGaYyCwclZbSLWi0k7va+MwJk13dG7PMqUfiDdxFkQ==}
 
-  '@reaatech/context-window-planner@0.1.0':
-    resolution: {integrity: sha512-+5sl6p0FBR0GVNuN90+2a+VH4tz/UsoeDA5MDrNR/uQ4mosJOFVWdEzicNsivH8ni8io9bbqjJEMaepvzfF52A==}
+  '@reaatech/context-window-planner@0.1.1':
+    resolution: {integrity: sha512-j2uOmKy70wGopxRO/McWSZMB1QayUeuDrkgoodpico5EK032YdAgNQJqPJ/m/IpkivG45CP9nEBOpVRlZrwvKA==}
     engines: {node: '>=20.0.0'}
 
   '@reaatech/guardrail-chain-observability@0.1.0':
@@ -4727,7 +4727,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@reaatech/context-window-planner@0.1.0':
+  '@reaatech/context-window-planner@0.1.1':
     dependencies:
       js-tiktoken: 1.0.21
 
