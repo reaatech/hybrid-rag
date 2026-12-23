@@ -393,8 +393,8 @@ importers:
         specifier: workspace:*
         version: link:../hybrid-rag
       openai:
-        specifier: ^7.62.0
-        version: 7.74.1(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
+        specifier: ^7.80.0
+        version: 7.80.0(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
     devDependencies:
       tsup:
         specifier: ^9.0.0
@@ -798,8 +798,8 @@ importers:
         specifier: workspace:*
         version: link:../hybrid-rag-qdrant
       openai:
-        specifier: ^7.62.0
-        version: 7.74.1(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
+        specifier: ^7.80.0
+        version: 7.80.0(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7)
     devDependencies:
       '@reaatech/hybrid-rag-azure-ai-search':
         specifier: workspace:*
@@ -3085,8 +3085,8 @@ packages:
   one-time@1.0.0:
     resolution: {integrity: sha512-5DXOiRKwuSEcQ/l0kGCF6Q3jcADFv5tSmRaJck/OqkVFcOzutB134KRSfF0xDrL39MNnqxbHBbUUcjZIhTgb2g==}
 
-  openai@7.74.1:
-    resolution: {integrity: sha512-2XXU2YPPmhc9MxX6C9qmQa7WjhbTRjh3Ix1j70Etcng51iwXu3G85NT5xLgfQq+vugkn4MZd66T0kUA8cgdxFA==}
+  openai@7.80.0:
+    resolution: {integrity: sha512-rC8hHxlGzmoMkXXA9W+2yGTvUev4tc4BxdFJA5y7Lv0PSP3r/4Smdok/acY2qD9W4kGMjteNaQzBIDHxLBkuUg==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
@@ -5979,7 +5979,7 @@ snapshots:
     dependencies:
       fn.name: 1.1.0
 
-  openai@7.74.1(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7):
+  openai@7.80.0(@aws-sdk/credential-provider-node@3.972.52)(@smithy/signature-v4@5.4.6)(undici@6.29.1)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.52
       '@smithy/signature-v4': 5.4.6
